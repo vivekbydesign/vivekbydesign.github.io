@@ -1965,7 +1965,7 @@
       <a class="scroll-indicator" href="#intro" aria-label="Scroll to next section"><div class="scroll-line"></div></a>
     </div>
     <div class="hero-bottom">
-      <span class="hero-authors">Vivek Shankar &nbsp;·&nbsp; Xi Yang</span>
+      <span class="hero-authors">Vivek Shankar</span>
     </div>
   </section>
 
@@ -2454,7 +2454,7 @@
           <p class="preview-raw-sep">---</p>
           <p class="preview-raw-line preview-raw-h2 c-blue">## Foundation</p>
           <p class="preview-raw-body">Base system is Fluent — Microsoft's design language for enterprise products. Fluent tokens define the full visual grammar: type scale, color, spacing, elevation, border radius, and motion. Everything in this library inherits from Fluent so output feels native to the Microsoft ecosystem without extra effort.</p>
-          <p class="preview-raw-body">On top of Fluent: FDE UX Components Library on GitHub (xiyang-design/FDE-UX-components-library). Built with Next.js 14, React 18, TypeScript, Tailwind CSS. Multi-tenant architecture — swap a CSS variable set to get Contoso (Microsoft blue), MOJ (GOV.UK blue), or Unilever theming instantly.</p>
+          <p class="preview-raw-body">On top of Fluent: an FDE UX Components Library. Built with Next.js 14, React 18, TypeScript, Tailwind CSS. Multi-tenant architecture — swap a CSS variable set to get Contoso (Microsoft blue), MOJ (GOV.UK blue), or Unilever theming instantly.</p>
           <p class="preview-raw-sep">---</p>
           <p class="preview-raw-line preview-raw-h2 c-peach">## Available Components</p>
           <p class="preview-raw-body">**Button** — primary · secondary · outline · ghost · sm / md / lg · hover lift · focus ring · disabled state</p>
@@ -2573,7 +2573,7 @@
                   <div class="ds-shimmer-block ds-shimmer-active" style="width:85%;height:14px;margin-bottom:6px;"></div>
                   <div class="ds-shimmer-block ds-shimmer-active" style="width:55%;height:14px;"></div>
                   <div class="ds-build-real">
-                    <h2 class="ds-dash-title">Good Afternoon, Xi</h2>
+                    <h2 class="ds-dash-title">Good Afternoon, Vivek</h2>
                     <p class="ds-dash-subtitle" style="padding-bottom:10px;">2 claims awaiting review from Walgreens. Includes 2 promotional allowances ($85K) and 1 off-invoice deduction.<br>Oldest submission: 72 days—approaching SLA deadline.</p>
                   </div>
                 </div>
@@ -2963,7 +2963,7 @@
 
   <!-- FOOTER -->
   <footer>
-    <span class="footer-left">© 2026 Microsoft Microsoft FDE / design · Vivek Shankar, Xi Yang</span>
+    <span class="footer-left">© 2026 Microsoft Microsoft FDE / design · Vivek Shankar</span>
   </footer>
 
   <script>
@@ -4062,6 +4062,9 @@
     .chat-send:hover { opacity: 0.75; }
     .chat-send:disabled { opacity: 0.3; cursor: default; }
     @media (max-width: 700px) { .chat-overlay { width: calc(100vw - 2rem); right: 1rem; } }
+    /* Temporarily hidden */
+    .top-nav { display: none !important; }
+    .chat-trigger, .chat-overlay { display: none !important; }
   </style>
 
   <button type="button" class="chat-trigger" id="chat-trigger" aria-label="Open chat">
@@ -4077,7 +4080,7 @@
         </div>
         <div class="chat-header-text">
           <span class="chat-header-name">Ask FDE Design</span>
-          <span class="chat-header-sub">Powered by Vivek &amp; Xi · AI may be wrong</span>
+          <span class="chat-header-sub">Powered by Vivek · AI may be wrong</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:0.25rem;">
@@ -4198,13 +4201,13 @@
           const res = await fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history: chatHistory }) });
           const data = await res.json();
           removeTyping();
-          const answer = data.answer || "Hmm, I'm not sure about that one. Ping Vivek or Xi directly — they'll know.";
+          const answer = data.answer || "Hmm, I'm not sure about that one. Ping Vivek directly — he'll know.";
           appendMsg('bot', answer);
           chatHistory.push({ role: 'assistant', content: answer });
           showChips(data.suggestions);
         } catch {
           removeTyping();
-          appendMsg('bot', 'Something went wrong on my end. Try again, or ping Vivek or Xi directly.');
+          appendMsg('bot', 'Something went wrong on my end. Try again, or ping Vivek directly.');
           showChips(fallbackSuggestions);
         }
         sendBtn.disabled = false;

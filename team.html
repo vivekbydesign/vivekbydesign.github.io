@@ -241,24 +241,6 @@
       </div>
     </div>
 
-    <div class="member">
-      <div class="member-left">
-        <div class="member-avatar" style="background:linear-gradient(135deg,#f0b87a,#c4aadf);">XY</div>
-        <div class="member-name">Xi Yang</div>
-        <div class="member-role">Senior Designer</div>
-      </div>
-      <div class="member-right">
-        <p>Xi works closely with customers and engineers to design and ship AI solutions for complex, real-world problems. She is a hands-on practitioner who actively experiments with frontier tools, integrating AI into her workflow to accelerate building while keeping human judgment firmly in the loop.</p>
-        <p>For her, vibe coding is simply a means to an end. A designer's responsibility is still to know what should be built and why.</p>
-        <div class="member-tags">
-          <span class="member-tag">0→1 Design</span>
-          <span class="member-tag">Frontier Tooling</span>
-          <span class="member-tag">Systems Thinking</span>
-          <span class="member-tag">Rapid Prototyping</span>
-        </div>
-      </div>
-    </div>
-
   </section>
 
   <!-- CTA -->
@@ -273,7 +255,7 @@
   </div>
 
   <footer>
-    <span class="footer-left">© 2026 Microsoft FDE / design · Vivek Shankar, Xi Yang</span>
+    <span class="footer-left">© 2026 Microsoft FDE / design · Vivek Shankar</span>
   </footer>
 
   <script>
@@ -366,6 +348,7 @@
     .chat-send:hover { opacity: 0.75; }
     .chat-send:disabled { opacity: 0.3; cursor: default; }
     @media (max-width: 700px) { .chat-overlay { width: calc(100vw - 2rem); right: 1rem; } }
+    .chat-trigger, .chat-overlay { display: none !important; }
   </style>
 
   <button type="button" class="chat-trigger" id="chat-trigger" aria-label="Open chat">
@@ -381,7 +364,7 @@
         </div>
         <div class="chat-header-text">
           <span class="chat-header-name">Ask FDE Design</span>
-          <span class="chat-header-sub">Powered by Vivek &amp; Xi · AI may be wrong</span>
+          <span class="chat-header-sub">Powered by Vivek · AI may be wrong</span>
         </div>
       </div>
       <button type="button" class="chat-close" id="chat-close" aria-label="Close chat">
@@ -477,13 +460,13 @@
           const res = await fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history: chatHistory }) });
           const data = await res.json();
           removeTyping();
-          const answer = data.answer || "Hmm, I'm not sure about that one. Ping Vivek or Xi directly — they'll know.";
+          const answer = data.answer || "Hmm, I'm not sure about that one. Ping Vivek directly — he'll know.";
           appendMsg('bot', answer);
           chatHistory.push({ role: 'assistant', content: answer });
           if (data.suggestions && data.suggestions.length) showChips(data.suggestions);
         } catch {
           removeTyping();
-          appendMsg('bot', 'Something went wrong on my end. Try again, or ping Vivek or Xi directly.');
+          appendMsg('bot', 'Something went wrong on my end. Try again, or ping Vivek directly.');
         }
         sendBtn.disabled = false;
         input.focus();
