@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Components Library</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --p50: #f5f3ff; --p100: #ede9fe; --p500: #8b5cf6;
+    --p600: #7c3aed; --p700: #6d28d9; --p900: #4c1d95;
+    --p-rgb: 139, 92, 246;
+    --bg: #fafafa; --surface: #ffffff; --border: #e5e7eb;
+    --text1: #111827; --text2: #6b7280; --text3: #9ca3af;
+    --neutral50: #f9fafb; --neutral100: #f3f4f6; --neutral200: #e5e7eb;
+    --success: #107C10; --success-light: #DFF6DD;
+    --error: #D13438; --error-light: #FDE7E9;
+    --warning-bg: #FFF4CE; --warning: #797673;
+  }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg); color: var(--text1);
+    display: flex; flex-direction: column; height: calc(100vh / 0.85); overflow: hidden;
+    zoom: 0.85;
+  }
+
+  /* ── Header ── */
+  .header {
+    border-bottom: 1px solid var(--border); background: var(--surface);
+    padding: 20px 28px; display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; color: var(--text1); }
+  .header .subtitle { font-size: 14px; color: var(--text2); margin-top: 2px; }
+  .theme-bar { display: flex; align-items: center; gap: 8px; }
+  .theme-btn {
+    padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    border: 2px solid transparent; cursor: pointer; transition: all 0.15s;
+    background: var(--neutral50); color: var(--text2); display: inline-flex; align-items: center; gap: 5px;
+  }
+  .theme-btn:hover { border-color: var(--border); background: var(--neutral100); }
+  .theme-btn.active { background: var(--p50); color: var(--p700); border-color: transparent; box-shadow: none; }
+  .theme-btn .logo { width: 16px; height: 16px; object-fit: contain; }
+  .theme-btn.add { color: var(--text3); }
+
+  /* ── Layout ── */
+  .layout { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 200px; border-right: 1px solid var(--border); background: var(--surface);
+    padding: 16px; overflow-y: auto; flex-shrink: 0;
+  }
+  .sidebar-label {
+    font-size: 11px; color: var(--text2); text-transform: uppercase;
+    letter-spacing: 0.08em; margin-bottom: 10px; padding-left: 10px; font-weight: 600;
+  }
+  .sidebar ul { list-style: none; }
+  .sidebar li { margin-bottom: 2px; }
+  .sidebar button {
+    width: 100%; text-align: left; padding: 7px 10px; border-radius: 6px;
+    font-size: 14px; border: none; cursor: pointer; background: none;
+    color: var(--text2); transition: all 0.15s; display: flex; align-items: center; justify-content: space-between;
+  }
+  .sidebar button:hover { color: var(--text1); background: var(--neutral50); }
+  .sidebar button.active { color: var(--p700); background: var(--p50); font-weight: 600; }
+  .soon-tag {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em;
+    background: var(--neutral100); color: var(--text3); padding: 2px 5px; border-radius: 3px;
+  }
+
+  /* ── Main ── */
+  .main {
+    flex: 1; overflow-y: auto; padding: 28px 32px 0;
+    background: linear-gradient(160deg, rgba(var(--p-rgb),0.06) 0%, rgba(var(--p-rgb),0.03) 30%, rgba(var(--p-rgb),0.015) 60%, #fafafa 100%);
+    transition: background 0.5s ease;
+  }
+  .main-inner { max-width: 860px; margin: 0 auto; padding-bottom: 0; }
+  .main-inner > :last-child { margin-bottom: 0; }
+  .section-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+  .section-desc { font-size: 14px; color: var(--text2); margin-bottom: 20px; }
+  .group-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text2); margin-bottom: 10px; font-weight: 600;
+  }
+  .group { margin-bottom: 28px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+  /* ── Cards ── */
+  .mc {
+    background: rgba(255,255,255,0.4); border-radius: 16px; padding: 20px;
+    border: 1px solid #f0f0f0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.03);
+    transition: all 0.2s;
+  }
+  .mc:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.07), 0 8px 24px rgba(0,0,0,0.05); }
+  .mc-label { font-size: 14px; color: var(--text2); margin-bottom: 6px; }
+  .mc-value { font-size: 22px; font-weight: 700; color: var(--text1); }
+  .mc-row { display: flex; align-items: center; justify-content: space-between; }
+  .mc-sub { font-size: 12px; color: var(--text2); margin-top: 6px; }
+  .mc-desc { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+  /* ── Badge ── */
+  .badge-up, .badge-down {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  }
+  .badge-up { background: var(--success-light); color: var(--success); }
+  .badge-down { background: var(--error-light); color: var(--error); }
+  .badge-up svg, .badge-down svg { width: 10px; height: 10px; }
+
+  /* ── Progress ── */
+  .progress-track {
+    width: 100%; height: 7px; background: var(--neutral200);
+    border-radius: 999px; margin-top: 10px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 999px; background: var(--p500);
+    transition: width 0.4s ease;
+  }
+
+  /* ── Sparkline bars ── */
+  .sparkline {
+    display: flex; align-items: flex-end; gap: 4px; height: 44px; flex-shrink: 0;
+  }
+  .spark-bar {
+    width: 8px; border-radius: 3px; background: var(--p500);
+    transition: height 0.3s ease;
+  }
+  .spark-bar:nth-child(1) { opacity: 0.5; }
+  .spark-bar:nth-child(2) { opacity: 0.57; }
+  .spark-bar:nth-child(3) { opacity: 0.64; }
+  .spark-bar:nth-child(4) { opacity: 0.71; }
+  .spark-bar:nth-child(5) { opacity: 0.78; }
+  .spark-bar:nth-child(6) { opacity: 0.85; }
+  .spark-bar:nth-child(7) { opacity: 0.92; }
+  .sparkline.down .spark-bar { background: var(--error); }
+
+  /* ── Line / Donut chart ── */
+  .line-chart, .donut-chart { flex-shrink: 0; }
+
+  /* ── Table ── */
+  .table-wrap {
+    background: var(--surface); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 4px 16px rgba(var(--p-rgb), 0.08), 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .data-table {
+    width: 100%; border-collapse: collapse; font-size: 14px;
+  }
+  .data-table th {
+    text-align: left; padding: 16px 24px; font-weight: 600; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text2); border-bottom: none; background: var(--p50);
+  }
+  .data-table td {
+    padding: 16px 24px; border-bottom: 1px solid #ebebeb;
+  }
+  .data-table tbody tr:hover { background: rgba(var(--p-rgb), 0.04); }
+  .data-table tbody tr:last-child td { border-bottom: none; }
+  .td-bold { font-weight: 600; color: var(--text1); }
+  .td-muted { color: var(--text2); }
+
+  /* ── Status badges ── */
+  .status-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+  }
+  .status-active { background: var(--success-light); color: var(--success); }
+  .status-pending { background: var(--warning-bg); color: var(--warning); }
+  .status-completed { background: var(--p50); color: var(--p700); }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <span style="font-size:15px;font-weight:600;color:var(--text2)">Components Library</span>
+  <div class="theme-bar">
+    <button class="theme-btn" onclick="setTheme('default',this)">Default</button>
+    <button class="theme-btn" onclick="setTheme('nt',this)">
+      <img class="logo" src="meeting%20files/northern-trust.png" alt="Northern Trust">
+      Northern Trust
+    </button>
+    <button class="theme-btn active" onclick="setTheme('unilever',this)">
+      <img class="logo" src="meeting%20files/unilever.svg" alt="Unilever">
+      Unilever
+    </button>
+    <button class="theme-btn" onclick="setTheme('moj',this)">
+      <img class="logo" src="meeting%20files/moj.svg" alt="MOJ">
+      MOJ
+    </button>
+    <button class="theme-btn add">+ Add New</button>
+  </div>
+</div>
+
+<!-- Layout -->
+<div class="layout">
+
+  <!-- Main Content -->
+  <div class="main" id="main-content">
+    <div class="main-inner">
+      <!-- Simple -->
+      <!-- With Progress -->
+      <div class="group">
+        <div class="group-label">With Progress</div>
+        <div class="grid3">
+          <div class="mc">
+            <div class="mc-label">Open Cases</div>
+            <div class="mc-value">12</div>
+            <div class="progress-track"><div class="progress-fill" style="width:60%"></div></div>
+            <div class="mc-sub" style="text-align:right">60% complete</div>
+          </div>
+          <div class="mc">
+            <div class="mc-label">Storage Used</div>
+            <div class="mc-value">48 GB</div>
+            <div class="progress-track"><div class="progress-fill" style="width:75%"></div></div>
+            <div class="mc-sub" style="text-align:right">75% of 64 GB</div>
+          </div>
+          <div class="mc">
+            <div class="mc-label">Monthly Goal</div>
+            <div class="mc-value">$84,500</div>
+            <div class="progress-track"><div class="progress-fill" style="width:42%"></div></div>
+            <div class="mc-sub" style="text-align:right">42% achieved</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- With Sparkline -->
+      <div class="group">
+        <div class="group-label">With Sparkline</div>
+        <div class="grid3">
+          <div class="mc">
+            <div class="mc-row" style="margin-bottom:6px">
+              <div class="mc-label" style="margin:0">Active Sales</div>
+              <span class="badge-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>12%</span>
+            </div>
+            <div class="mc-row" style="align-items:flex-end">
+              <div>
+                <div class="mc-value">$32,029</div>
+                <div class="mc-sub">vs last month</div>
+              </div>
+              <div class="sparkline">
+                <div class="spark-bar" style="height:35%"></div>
+                <div class="spark-bar" style="height:45%"></div>
+                <div class="spark-bar" style="height:40%"></div>
+                <div class="spark-bar" style="height:55%"></div>
+                <div class="spark-bar" style="height:50%"></div>
+                <div class="spark-bar" style="height:70%"></div>
+                <div class="spark-bar" style="height:85%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mc">
+            <div class="mc-row" style="margin-bottom:6px">
+              <div class="mc-label" style="margin:0">Product Revenue</div>
+              <span class="badge-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>10%</span>
+            </div>
+            <div class="mc-row" style="align-items:flex-end">
+              <div>
+                <div class="mc-value">$12,637</div>
+                <div class="mc-sub">vs last month</div>
+              </div>
+              <div class="sparkline">
+                <div class="spark-bar" style="height:30%"></div>
+                <div class="spark-bar" style="height:40%"></div>
+                <div class="spark-bar" style="height:38%"></div>
+                <div class="spark-bar" style="height:50%"></div>
+                <div class="spark-bar" style="height:48%"></div>
+                <div class="spark-bar" style="height:65%"></div>
+                <div class="spark-bar" style="height:80%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mc">
+            <div class="mc-row" style="margin-bottom:6px">
+              <div class="mc-label" style="margin:0">Products Sold</div>
+              <span class="badge-down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>8%</span>
+            </div>
+            <div class="mc-row" style="align-items:flex-end">
+              <div>
+                <div class="mc-value">1,902</div>
+                <div class="mc-sub">vs last week</div>
+              </div>
+              <div class="sparkline down">
+                <div class="spark-bar" style="height:85%"></div>
+                <div class="spark-bar" style="height:75%"></div>
+                <div class="spark-bar" style="height:70%"></div>
+                <div class="spark-bar" style="height:60%"></div>
+                <div class="spark-bar" style="height:55%"></div>
+                <div class="spark-bar" style="height:45%"></div>
+                <div class="spark-bar" style="height:40%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- With Line Chart -->
+      <div class="group">
+        <div class="group-label">With Line Chart</div>
+        <div class="grid3">
+          <div class="mc">
+            <div class="mc-row" style="margin-bottom:6px">
+              <div class="mc-label" style="margin:0">Product Sold</div>
+              <span class="badge-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>8%</span>
+            </div>
+            <div class="mc-row" style="align-items:flex-end">
+              <div>
+                <div class="mc-value">$43,217</div>
+                <div class="mc-sub">Relative to last month</div>
+              </div>
+              <svg class="line-chart" width="80" height="40" viewBox="0 0 100 40">
+                <path d="M0,22 Q15,20 25,22 T50,20 T75,22 T100,20" fill="none" stroke="var(--p500)" stroke-width="2" stroke-linecap="round" opacity="0.25"/>
+                <path d="M0,32 Q15,28 25,30 T50,22 T75,12 T100,5" fill="none" stroke="var(--p500)" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="mc">
+            <div class="mc-row" style="margin-bottom:6px">
+              <div class="mc-label" style="margin:0">Total Orders</div>
+              <span class="badge-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>15%</span>
+            </div>
+            <div class="mc-row" style="align-items:flex-end">
+              <div>
+                <div class="mc-value">2,847</div>
+                <div class="mc-sub">Relative to last month</div>
+              </div>
+              <svg class="line-chart" width="80" height="40" viewBox="0 0 100 40">
+                <path d="M0,22 Q15,20 25,22 T50,20 T75,22 T100,20" fill="none" stroke="var(--p500)" stroke-width="2" stroke-linecap="round" opacity="0.25"/>
+                <path d="M0,32 Q15,28 25,30 T50,22 T75,12 T100,5" fill="none" stroke="var(--p500)" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="mc">
+            <div class="mc-row" style="margin-bottom:6px">
+              <div class="mc-label" style="margin:0">Returns</div>
+              <span class="badge-down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>12%</span>
+            </div>
+            <div class="mc-row" style="align-items:flex-end">
+              <div>
+                <div class="mc-value">124</div>
+                <div class="mc-sub">Relative to last month</div>
+              </div>
+              <svg class="line-chart" width="80" height="40" viewBox="0 0 100 40">
+                <path d="M0,22 Q15,20 25,22 T50,20 T75,22 T100,20" fill="none" stroke="var(--error)" stroke-width="2" stroke-linecap="round" opacity="0.25"/>
+                <path d="M0,5 Q15,10 25,12 T50,20 T75,28 T100,32" fill="none" stroke="var(--error)" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- With Donut Chart -->
+      <div class="group">
+        <div class="group-label">With Donut Chart</div>
+        <div class="grid3">
+          <div class="mc">
+            <div class="mc-row" style="margin-bottom:6px">
+              <div class="mc-label" style="margin:0">Profit</div>
+              <span class="badge-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>12%</span>
+            </div>
+            <div class="mc-row" style="align-items:flex-end">
+              <div>
+                <div class="mc-value">$47,162</div>
+                <div class="mc-sub">Relative to last month</div>
+              </div>
+              <svg class="donut-chart" width="48" height="48" viewBox="0 0 48 48" style="transform:rotate(-90deg)">
+                <circle cx="24" cy="24" r="18" fill="none" stroke="#e5e7eb" stroke-width="5"/>
+                <circle cx="24" cy="24" r="18" fill="none" stroke="var(--p500)" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="24.88"/>
+              </svg>
+            </div>
+          </div>
+          <div class="mc">
+            <div class="mc-row" style="margin-bottom:6px">
+              <div class="mc-label" style="margin:0">Goal Progress</div>
+              <span class="badge-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>26%</span>
+            </div>
+            <div class="mc-row" style="align-items:flex-end">
+              <div>
+                <div class="mc-value">$84,500</div>
+                <div class="mc-sub">Monthly target</div>
+              </div>
+              <svg class="donut-chart" width="48" height="48" viewBox="0 0 48 48" style="transform:rotate(-90deg)">
+                <circle cx="24" cy="24" r="18" fill="none" stroke="#e5e7eb" stroke-width="5"/>
+                <circle cx="24" cy="24" r="18" fill="none" stroke="var(--p500)" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="39.58"/>
+              </svg>
+            </div>
+          </div>
+          <div class="mc">
+            <div class="mc-row" style="margin-bottom:6px">
+              <div class="mc-label" style="margin:0">Churn Rate</div>
+              <span class="badge-down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>18%</span>
+            </div>
+            <div class="mc-row" style="align-items:flex-end">
+              <div>
+                <div class="mc-value">2.4%</div>
+                <div class="mc-sub">Relative to last month</div>
+              </div>
+              <svg class="donut-chart" width="48" height="48" viewBox="0 0 48 48" style="transform:rotate(-90deg)">
+                <circle cx="24" cy="24" r="18" fill="none" stroke="#e5e7eb" stroke-width="5"/>
+                <circle cx="24" cy="24" r="18" fill="none" stroke="var(--error)" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="85.96"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Section -->
+      <div style="margin-top:40px">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-bold">TBL-001</td>
+                <td>Project Alpha</td>
+                <td>Development</td>
+                <td><span class="status-badge status-active">Active</span></td>
+                <td class="td-muted">2 hours ago</td>
+              </tr>
+              <tr>
+                <td class="td-bold">TBL-002</td>
+                <td>Marketing Campaign</td>
+                <td>Marketing</td>
+                <td><span class="status-badge status-pending">Pending</span></td>
+                <td class="td-muted">1 day ago</td>
+              </tr>
+              <tr>
+                <td class="td-bold">TBL-003</td>
+                <td>Security Audit</td>
+                <td>Security</td>
+                <td><span class="status-badge status-completed">Completed</span></td>
+                <td class="td-muted">3 days ago</td>
+              </tr>
+              <tr>
+                <td class="td-bold">TBL-004</td>
+                <td>Infrastructure Update</td>
+                <td>IT</td>
+                <td><span class="status-badge status-active">Active</span></td>
+                <td class="td-muted">5 hours ago</td>
+              </tr>
+              <tr>
+                <td class="td-bold">TBL-005</td>
+                <td>Customer Onboarding Flow</td>
+                <td>Product</td>
+                <td><span class="status-badge status-active">Active</span></td>
+                <td class="td-muted">8 hours ago</td>
+              </tr>
+              <tr>
+                <td class="td-bold">TBL-006</td>
+                <td>Q3 Budget Review</td>
+                <td>Finance</td>
+                <td><span class="status-badge status-pending">Pending</span></td>
+                <td class="td-muted">2 days ago</td>
+              </tr>
+              <tr>
+                <td class="td-bold">TBL-007</td>
+                <td>API Migration v2</td>
+                <td>Development</td>
+                <td><span class="status-badge status-active">Active</span></td>
+                <td class="td-muted">12 hours ago</td>
+              </tr>
+              <tr>
+                <td class="td-bold">TBL-008</td>
+                <td>Compliance Training</td>
+                <td>HR</td>
+                <td><span class="status-badge status-completed">Completed</span></td>
+                <td class="td-muted">1 week ago</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const themeColors = {
+  default: { '--p50':'#f5f3ff','--p100':'#ede9fe','--p500':'#8b5cf6','--p600':'#7c3aed','--p700':'#6d28d9','--p900':'#4c1d95','--p-rgb':'139,92,246' },
+  nt:      { '--p50':'#E5F3FF','--p100':'#CCE7FF','--p500':'#0078d4','--p600':'#106ebe','--p700':'#005a9e','--p900':'#003d6b','--p-rgb':'0,120,212' },
+  unilever:{ '--p50':'#E6EDFC','--p100':'#CEDAFB','--p500':'#1E3BBF','--p600':'#1A34A8','--p700':'#162A9E','--p900':'#0C1E58','--p-rgb':'30,59,191' },
+  moj:     { '--p50':'#E8F1F8','--p100':'#D1E4F1','--p500':'#1d70b8','--p600':'#1a63a3','--p700':'#144e81','--p900':'#0a2e4d','--p-rgb':'29,112,184' },
+};
+
+function setTheme(key, btn) {
+  const r = document.documentElement;
+  Object.entries(themeColors[key]).forEach(([k,v]) => r.style.setProperty(k, v));
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// Sidebar click
+function scrollTo(id) {
+  document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+// Init Unilever theme
+setTheme('unilever', document.querySelectorAll('.theme-btn')[2]);
+
+// Auto-scroll the main content
+(function() {
+  var main = document.querySelector('.main');
+  if (!main) return;
+  var speed = 0.2;
+  var paused = false;
+  var direction = 1;
+
+  main.addEventListener('mouseenter', function() { paused = true; });
+  main.addEventListener('mouseleave', function() { paused = false; });
+
+  function tick() {
+    if (!paused && main.scrollHeight > main.clientHeight) {
+      main.scrollTop += speed * direction;
+      if (main.scrollTop + main.clientHeight >= main.scrollHeight - 1) {
+        direction = -1;
+      } else if (main.scrollTop <= 0) {
+        direction = 1;
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Retry until content is scrollable (iframe may not have layout yet)
+  function startWhenReady() {
+    if (main.scrollHeight > main.clientHeight) {
+      tick();
+    } else {
+      setTimeout(startWhenReady, 500);
+    }
+  }
+  setTimeout(startWhenReady, 1000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team · Forward Deployed Design &amp; Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f3ede4;
+      --ink: #1a1a1a;
+      --ink-mid: rgba(26,26,26,0.52);
+      --ink-light: rgba(26,26,26,0.25);
+      --border: rgba(26,26,26,0.13);
+      --purple: #c4aadf;
+      --peach: #f0b87a;
+      --blue: #a8cfe8;
+      --green: #a8dfc4;
+      --gl: clamp(5rem, 10vw, 9rem);
+      --gr: clamp(2.5rem, 6vw, 6rem);
+      --vpad: clamp(4rem, 8vh, 7rem);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      background: var(--cream); color: var(--ink);
+    }
+
+    /* ── TOP NAV ── */
+    .top-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.4rem var(--gr); padding-left: var(--gl);
+      display: flex; align-items: center; justify-content: space-between;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(243,237,228,0.75);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-nav-brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: inherit; }
+    .top-nav-wordmark {
+      font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-mid);
+    }
+    .top-nav-links { display: flex; gap: 0.25rem; list-style: none; align-items: center; }
+    .top-nav-links li a,
+    .top-nav-links li .nav-current {
+      display: flex; align-items: center; gap: 0.38rem;
+      font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em;
+      text-decoration: none; color: var(--ink-mid);
+      padding: 0.4rem 0.75rem; border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .top-nav-links li a svg,
+    .top-nav-links li .nav-current svg { flex-shrink: 0; opacity: 0.7; }
+    .top-nav-links li a:hover { color: var(--ink); background: rgba(26,26,26,0.06); }
+    .top-nav-links li a:hover svg { opacity: 1; }
+    .top-nav-links .nav-current { color: var(--ink); font-weight: 600; background: rgba(26,26,26,0.08); }
+    .top-nav-links .nav-current svg { opacity: 1; }
+    .nav-more { position: relative; }
+    .nav-more-btn {
+      display: flex; align-items: center;
+      color: var(--ink-mid); padding: 0.4rem 0.6rem; border-radius: 6px;
+      background: none; border: none; cursor: pointer;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-more-btn:hover { color: var(--ink); background: rgba(26,26,26,0.06); }
+    .nav-more-btn.active { color: var(--ink); background: rgba(26,26,26,0.08); }
+    .nav-more-menu {
+      position: absolute; right: 0; top: calc(100% + 6px);
+      background: rgba(243,237,228,0.98); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      border-radius: 12px; border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(26,26,26,0.12);
+      min-width: 160px; display: flex; flex-direction: column; overflow: hidden;
+      opacity: 0; pointer-events: none; transform: translateY(-4px);
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .nav-more-menu.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .nav-more-menu a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.65rem 1rem;
+      font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em;
+      text-decoration: none; color: var(--ink-mid);
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-more-menu a:hover { color: var(--ink); background: rgba(26,26,26,0.06); }
+    .nav-more-menu a svg { opacity: 0.7; flex-shrink: 0; }
+    .nav-more-menu a:hover svg, .nav-more-menu .nav-current-item svg { opacity: 1; }
+    .nav-more-menu .nav-current-item { color: var(--ink); font-weight: 600; }
+
+    .badge {
+      display: inline-flex; align-items: center;
+      border: 1.5px solid var(--border); border-radius: 999px;
+      padding: 0.3rem 0.9rem; font-size: 0.66rem; font-weight: 600;
+      letter-spacing: 0.13em; text-transform: uppercase; width: fit-content;
+    }
+
+    hr.rule {
+      border: none; border-top: 1px solid var(--border);
+      margin: 0 var(--gr); margin-left: var(--gl);
+    }
+
+    /* ── HERO ── */
+    .team-hero {
+      padding: var(--vpad) var(--gr); padding-left: var(--gl);
+      padding-top: calc(var(--vpad) + 2rem);
+    }
+    .team-hero h1 {
+      font-size: clamp(2.8rem, 5vw, 6rem);
+      font-weight: 800; letter-spacing: -0.035em; line-height: 1.0;
+      margin-top: 1.5rem; margin-bottom: 1.4rem;
+    }
+    .team-hero .lead {
+      font-size: clamp(1rem, 1.2vw, 1.1rem);
+      line-height: 1.7; color: var(--ink-mid); max-width: 52ch;
+    }
+
+    /* ── TEAM GRID ── */
+    .members {
+      padding: var(--vpad) var(--gr); padding-left: var(--gl);
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .member {
+      display: grid; grid-template-columns: 280px 1fr;
+      gap: 4rem; align-items: start;
+      padding: 3.5rem 0;
+    }
+    .member:first-child { padding-top: 0; }
+    .member:last-child { padding-bottom: 0; }
+    .member + .member { border-top: 1px solid var(--border); }
+
+    .member-left {
+      display: flex; flex-direction: column; gap: 1rem;
+      padding: 1.5rem; border-radius: 14px;
+    }
+    .member-avatar {
+      width: 80px; height: 80px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; font-weight: 700; color: white;
+    }
+    .member-name {
+      font-size: clamp(1.6rem, 2.5vw, 2.6rem);
+      font-weight: 800; letter-spacing: -0.03em; line-height: 1;
+    }
+    .member-role {
+      font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mid);
+    }
+
+    .member-right { display: flex; flex-direction: column; gap: 1.5rem; padding-top: 0.5rem; }
+    .member-right p {
+      font-size: clamp(0.92rem, 1.1vw, 1rem);
+      line-height: 1.75; color: var(--ink-mid);
+    }
+    .member-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .member-tag {
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--ink-light); border: 1px solid var(--border); border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+    }
+
+    /* ── CTA ── */
+    .cta-strip {
+      padding: var(--vpad) var(--gr); padding-left: var(--gl);
+      background: var(--ink); color: var(--cream);
+      display: flex; align-items: center; justify-content: space-between; gap: 3rem;
+      flex-wrap: wrap;
+    }
+    .cta-strip h2 {
+      font-size: clamp(1.8rem, 2.8vw, 3rem);
+      font-weight: 800; letter-spacing: -0.03em;
+    }
+    .cta-link {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--cream); text-decoration: none;
+      border-bottom: 1.5px solid rgba(243,237,228,0.4); padding-bottom: 0.1rem;
+      transition: opacity 0.2s; white-space: nowrap;
+    }
+    .cta-link:hover { opacity: 0.6; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 2.5rem var(--gr); padding-left: var(--gl);
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--border);
+    }
+    .footer-left {
+      font-size: 0.7rem; font-weight: 500;
+      letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-light);
+    }
+    .footer-right { display: flex; align-items: center; gap: 0.8rem; }
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="/" class="top-nav-brand">
+      <div><svg width="20" height="20" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="10" height="10" fill="var(--ink)"/><rect x="11" y="0" width="10" height="10" fill="var(--ink)"/><rect x="0" y="11" width="10" height="10" fill="var(--ink)"/><rect x="11" y="11" width="10" height="10" fill="var(--ink)"/></svg></div>
+      <span class="top-nav-wordmark">Microsoft FDE / design</span>
+    </a>
+    <ul class="top-nav-links">
+      <li><a href="/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><polygon points="10,7.5 10,12.5 15,10" fill="currentColor" stroke="none"/></svg>Deck</a></li>
+      <li><a href="/faq.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>FAQ</a></li>
+      <li><a href="/about.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>About FDE</a></li>
+      <li><span class="nav-current"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Team</span></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div class="team-hero">
+    <span class="badge">Team</span>
+    <h1>Meet the design team</h1>
+    <p class="lead">A small team of designers who live at the intersection of AI, craft, and user delight — partnering with customers to deliver transformative value.</p>
+  </div>
+
+  <hr class="rule" />
+
+  <!-- MEMBERS -->
+  <section class="members">
+
+    <div class="member">
+      <div class="member-left">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#c4aadf,#a8cfe8);">VS</div>
+        <div class="member-name">Vivek Shankar</div>
+        <div class="member-role">Principal Design Lead</div>
+      </div>
+      <div class="member-right">
+        <p>Vivek leads design on the Microsoft FDE team, driving transformative 0-to-1 AI solutions for global customers. He sets the vision for how design operates across disciplines — enabling engineers, PMs, and researchers to think like designers and move from ambiguity to action faster.</p>
+        <p>He is actively pushing on AI tools to do more — designing novel AI interactions and reimagining how humans and AI collaborate to build, prototype, and ship. For him, the frontier isn't just what we design, but how we design it.</p>
+        <div class="member-tags">
+          <span class="member-tag">Design Vision</span>
+          <span class="member-tag">0→1 Design</span>
+          <span class="member-tag">Design Strategy</span>
+          <span class="member-tag">AI + Human Interaction</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="member">
+      <div class="member-left">
+        <div class="member-avatar" style="background:linear-gradient(135deg,#f0b87a,#c4aadf);">XY</div>
+        <div class="member-name">Xi Yang</div>
+        <div class="member-role">Senior Designer</div>
+      </div>
+      <div class="member-right">
+        <p>Xi works closely with customers and engineers to design and ship AI solutions for complex, real-world problems. She is a hands-on practitioner who actively experiments with frontier tools, integrating AI into her workflow to accelerate building while keeping human judgment firmly in the loop.</p>
+        <p>For her, vibe coding is simply a means to an end. A designer's responsibility is still to know what should be built and why.</p>
+        <div class="member-tags">
+          <span class="member-tag">0→1 Design</span>
+          <span class="member-tag">Frontier Tooling</span>
+          <span class="member-tag">Systems Thinking</span>
+          <span class="member-tag">Rapid Prototyping</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-strip">
+    <h2>Want to work with us?</h2>
+    <a class="cta-link" href="mailto:vivek.shankar@microsoft.com">
+      Say hi
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+        <path d="M1 7h12M7 1l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+
+  <footer>
+    <span class="footer-left">© 2026 Microsoft FDE / design · Vivek Shankar, Xi Yang</span>
+  </footer>
+
+  <script>
+    const moreBtn = document.querySelector('.nav-more-btn');
+    const moreMenu = document.querySelector('.nav-more-menu');
+    if (moreBtn && moreMenu) {
+      moreBtn.addEventListener('click', e => { e.stopPropagation(); moreMenu.classList.toggle('open'); });
+      document.addEventListener('click', () => moreMenu.classList.remove('open'));
+    }
+  </script>
+
+  <!-- ── FLOATING CHAT WIDGET ── -->
+  <style>
+    .chat-trigger {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 300;
+      background: var(--ink); color: white;
+      padding: 0.75rem 1.15rem; border-radius: 999px; border: none;
+      cursor: pointer; font-family: inherit; font-size: 0.82rem; font-weight: 500;
+      display: flex; align-items: center; gap: 0.55rem;
+      box-shadow: 0 4px 20px rgba(26,26,26,0.28); transition: opacity 0.2s;
+    }
+    .chat-trigger:hover { opacity: 0.85; }
+    .chat-trigger.hidden { opacity: 0; pointer-events: none; }
+    .chat-overlay {
+      position: fixed; bottom: 5.5rem; right: 2rem; z-index: 300;
+      width: 380px; max-height: 560px;
+      background: white; border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 32px rgba(26,26,26,0.16);
+      display: flex; flex-direction: column; overflow: hidden;
+      opacity: 0; pointer-events: none;
+      transform: translateY(8px) scale(0.97); transform-origin: bottom right;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .chat-overlay.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+    .chat-header {
+      padding: 1rem 1.2rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .chat-header-left { display: flex; align-items: center; gap: 0.7rem; }
+    .chat-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--ink); display: flex; align-items: center; justify-content: center;
+    }
+    .chat-header-text { display: flex; flex-direction: column; gap: 0.1rem; }
+    .chat-header-name { font-size: 0.82rem; font-weight: 700; color: var(--ink); }
+    .chat-header-sub { font-size: 0.68rem; color: var(--ink-mid); }
+    .chat-close {
+      background: none; border: none; cursor: pointer; color: var(--ink-mid);
+      padding: 0.2rem; border-radius: 4px; display: flex; align-items: center; transition: color 0.15s;
+    }
+    .chat-close:hover { color: var(--ink); }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 1rem 1.2rem;
+      display: flex; flex-direction: column; gap: 0.85rem;
+    }
+    .chat-msg { display: flex; flex-direction: column; gap: 0.3rem; max-width: 90%; }
+    .chat-msg.user { align-self: flex-end; align-items: flex-end; }
+    .chat-msg.bot { align-self: flex-start; }
+    .chat-msg-bubble { padding: 0.7rem 1rem; border-radius: 12px; font-size: 0.85rem; line-height: 1.6; }
+    .chat-msg.user .chat-msg-bubble { background: var(--ink); color: white; border-bottom-right-radius: 3px; }
+    .chat-msg.bot .chat-msg-bubble { background: rgba(26,26,26,0.06); color: var(--ink); border-bottom-left-radius: 3px; }
+    .chat-msg-time { font-size: 0.65rem; color: var(--ink-light); padding: 0 0.3rem; }
+    .chat-typing-dots { display: flex; gap: 4px; align-items: center; padding: 0.2rem 0; }
+    .chat-typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-light); animation: chatDotBounce 1.2s infinite; }
+    .chat-typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .chat-typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes chatDotBounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+    .chat-chips { padding: 0 1.2rem 0.8rem; display: flex; flex-wrap: wrap; gap: 0.4rem; flex-shrink: 0; }
+    .chat-chip {
+      font-size: 0.72rem; font-weight: 500; color: var(--ink-mid);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 0.3rem 0.75rem; cursor: pointer; background: none;
+      font-family: inherit; transition: background 0.18s, color 0.18s;
+    }
+    .chat-chip:hover { background: rgba(26,26,26,0.06); color: var(--ink); }
+    .chat-input-row { padding: 1rem 1.2rem; border-top: 1px solid var(--border); display: flex; gap: 0.6rem; align-items: flex-end; flex-shrink: 0; }
+    .chat-input {
+      flex: 1; font-family: inherit; font-size: 0.85rem;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 0.6rem 0.9rem; resize: none; background: transparent;
+      color: var(--ink); outline: none; line-height: 1.4; max-height: 100px; transition: border-color 0.18s;
+    }
+    .chat-input:focus { border-color: rgba(26,26,26,0.35); }
+    .chat-input::placeholder { color: var(--ink-light); }
+    .chat-send {
+      width: 36px; height: 36px; border-radius: 8px; background: var(--ink); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: opacity 0.18s;
+    }
+    .chat-send:hover { opacity: 0.75; }
+    .chat-send:disabled { opacity: 0.3; cursor: default; }
+    @media (max-width: 700px) { .chat-overlay { width: calc(100vw - 2rem); right: 1rem; } }
+  </style>
+
+  <button type="button" class="chat-trigger" id="chat-trigger" aria-label="Open chat">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Ask FDE Design
+  </button>
+
+  <div class="chat-overlay" id="chat-overlay">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="chat-avatar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="chat-header-text">
+          <span class="chat-header-name">Ask FDE Design</span>
+          <span class="chat-header-sub">Powered by Vivek &amp; Xi · AI may be wrong</span>
+        </div>
+      </div>
+      <button type="button" class="chat-close" id="chat-close" aria-label="Close chat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg bot">
+        <div class="chat-msg-bubble">Hey! Ask us anything about how we work — our process, tooling, how to get started, or working with engineering.</div>
+      </div>
+    </div>
+    <div class="chat-chips" id="chat-chips">
+      <button type="button" class="chat-chip" onclick="chatWidgetAsk(this)">How do I get started?</button>
+      <button type="button" class="chat-chip" onclick="chatWidgetAsk(this)">Do you still use Figma?</button>
+      <button type="button" class="chat-chip" onclick="chatWidgetAsk(this)">How do you leverage Lovable?</button>
+      <button type="button" class="chat-chip" onclick="chatWidgetAsk(this)">How do engineers feel?</button>
+    </div>
+    <div class="chat-input-row">
+      <textarea class="chat-input" id="chat-input" rows="1" placeholder="Ask anything about FDE Design…"></textarea>
+      <button type="button" class="chat-send" id="chat-send" aria-label="Send" onclick="chatWidgetSend()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const trigger = document.getElementById('chat-trigger');
+      const overlay = document.getElementById('chat-overlay');
+      const closeBtn = document.getElementById('chat-close');
+      const input = document.getElementById('chat-input');
+      const sendBtn = document.getElementById('chat-send');
+      const messagesEl = document.getElementById('chat-messages');
+      const chipsEl = document.getElementById('chat-chips');
+      const chatHistory = [];
+
+      function openChat() { overlay.classList.add('open'); trigger.classList.add('hidden'); input.focus(); }
+      function closeChat() { overlay.classList.remove('open'); trigger.classList.remove('hidden'); }
+
+      trigger.addEventListener('click', openChat);
+      closeBtn.addEventListener('click', closeChat);
+      input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 100) + 'px'; });
+      input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chatWidgetSend(); } });
+
+      window.chatWidgetAsk = function(btn) { input.value = btn.textContent; chipsEl.style.display = 'none'; chatWidgetSend(); };
+
+      function now() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+      function renderMd(text) {
+        return text
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.+?)\*/g, '<em>$1</em>')
+          .replace(/`(.+?)`/g, '<code style="font-size:0.82em;background:rgba(0,0,0,0.07);padding:0.1em 0.3em;border-radius:3px">$1</code>');
+      }
+      function appendMsg(role, text) {
+        const div = document.createElement('div');
+        div.className = `chat-msg ${role}`;
+        div.innerHTML = `<div class="chat-msg-bubble">${renderMd(text)}</div><span class="chat-msg-time">${now()}</span>`;
+        messagesEl.appendChild(div); messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+      function showChips(chips) {
+        if (!chips || !chips.length) return;
+        const row = document.createElement('div');
+        row.className = 'chat-chips'; row.style.cssText = 'padding: 0.4rem 1.2rem 0.6rem;';
+        chips.forEach(label => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'chat-chip'; btn.textContent = label;
+          btn.onclick = () => { input.value = label; row.remove(); chatWidgetSend(); };
+          row.appendChild(btn);
+        });
+        messagesEl.after(row);
+        setTimeout(() => row.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+      }
+      function showTyping() {
+        const div = document.createElement('div');
+        div.className = 'chat-msg bot'; div.id = 'chat-typing';
+        div.innerHTML = `<div class="chat-msg-bubble"><div class="chat-typing-dots"><span></span><span></span><span></span></div></div>`;
+        messagesEl.appendChild(div); messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+      function removeTyping() { const t = document.getElementById('chat-typing'); if (t) t.remove(); }
+
+      window.chatWidgetSend = async function() {
+        const question = input.value.trim();
+        if (!question) return;
+        chipsEl.style.display = 'none';
+        overlay.querySelectorAll('.chat-chips:not(#chat-chips)').forEach(el => el.remove());
+        input.value = ''; input.style.height = 'auto';
+        sendBtn.disabled = true;
+        appendMsg('user', question);
+        chatHistory.push({ role: 'user', content: question });
+        showTyping();
+        try {
+          const res = await fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ history: chatHistory }) });
+          const data = await res.json();
+          removeTyping();
+          const answer = data.answer || "Hmm, I'm not sure about that one. Ping Vivek or Xi directly — they'll know.";
+          appendMsg('bot', answer);
+          chatHistory.push({ role: 'assistant', content: answer });
+          if (data.suggestions && data.suggestions.length) showChips(data.suggestions);
+        } catch {
+          removeTyping();
+          appendMsg('bot', 'Something went wrong on my end. Try again, or ping Vivek or Xi directly.');
+        }
+        sendBtn.disabled = false;
+        input.focus();
+      };
+    })();
+  </script>
+</body>
+</html>

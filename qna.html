@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q&amp;A · Forward Deployed Design &amp; Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f3ede4;
+      --ink: #1a1a1a;
+      --ink-mid: rgba(26,26,26,0.52);
+      --ink-light: rgba(26,26,26,0.25);
+      --border: rgba(26,26,26,0.13);
+      --purple: #c4aadf;
+      --peach: #f0b87a;
+      --blue: #a8cfe8;
+      --gl: clamp(5rem, 10vw, 9rem);
+      --gr: clamp(2.5rem, 6vw, 6rem);
+    }
+
+    /* ── TOP NAV ── */
+    .top-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.4rem var(--gr); padding-left: var(--gl);
+      display: flex; align-items: center; justify-content: space-between;
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      background: rgba(243,237,228,0.75);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-nav-brand { display: flex; align-items: center; gap: 0.7rem; }
+    .back-to-deck {
+      display: flex; align-items: center; gap: 0.35rem;
+      font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em;
+      text-decoration: none; color: var(--ink-mid);
+      padding: 0.4rem 0.8rem; border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .back-to-deck:hover { background: rgba(26,26,26,0.06); color: var(--ink); }
+    .top-nav-wordmark {
+      font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-mid);
+    }
+    .top-nav-links { display: flex; gap: 0.25rem; list-style: none; align-items: center; }
+    .top-nav-links li a,
+    .top-nav-links li .nav-current {
+      display: flex; align-items: center; gap: 0.38rem;
+      font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em;
+      text-decoration: none; color: var(--ink-mid);
+      padding: 0.4rem 0.75rem; border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .top-nav-links li a svg,
+    .top-nav-links li .nav-current svg { flex-shrink: 0; opacity: 0.7; }
+    .top-nav-links li a:hover { color: var(--ink); background: rgba(26,26,26,0.06); }
+    .top-nav-links li a:hover svg { opacity: 1; }
+    .top-nav-links .nav-current { color: var(--ink); font-weight: 600; background: rgba(26,26,26,0.08); }
+    .top-nav-links .nav-current svg { opacity: 1; }
+
+    body {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1.5rem 4rem;
+      padding-top: calc(4rem + 56px);
+    }
+
+    .card {
+      width: 100%; max-width: 520px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+    }
+
+    .progress {
+      display: flex; gap: 6px; margin-bottom: 2rem;
+    }
+    .progress-dot {
+      flex: 1; height: 3px; border-radius: 999px;
+      background: var(--border); transition: background 0.3s;
+    }
+    .progress-dot.done { background: var(--ink); }
+    .progress-dot.active { background: var(--peach); }
+
+    .q-label {
+      font-size: 0.62rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--ink-mid); margin-bottom: 0.75rem;
+    }
+
+    .q-text {
+      font-size: 1.35rem; font-weight: 700;
+      letter-spacing: -0.02em; line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+    .q-hint {
+      font-size: 0.82rem; color: var(--ink-mid); margin-bottom: 1.2rem;
+    }
+
+    .choices { display: flex; flex-direction: column; gap: 0.6rem; }
+
+    .choice {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px; cursor: pointer;
+      transition: border-color 0.18s, background 0.18s;
+      font-size: 0.92rem; font-weight: 500;
+      user-select: none;
+    }
+    .choice:hover { border-color: rgba(26,26,26,0.3); background: rgba(26,26,26,0.02); }
+    .choice.selected { border-color: var(--ink); background: rgba(26,26,26,0.04); }
+
+    .choice-dot {
+      width: 16px; height: 16px; border-radius: 4px;
+      border: 1.5px solid var(--border); flex-shrink: 0;
+      transition: border-color 0.18s, background 0.18s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .choice.selected .choice-dot {
+      border-color: var(--ink); background: var(--ink);
+    }
+    .choice.selected .choice-dot::after {
+      content: '✓'; color: white; font-size: 11px; font-weight: 700; line-height: 1;
+    }
+
+    .free-text {
+      margin-top: 0.6rem;
+      width: 100%; padding: 0.8rem 1rem;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: inherit; font-size: 0.92rem;
+      background: transparent; color: var(--ink);
+      outline: none; resize: none; height: 72px;
+      transition: border-color 0.18s;
+    }
+    .free-text:focus { border-color: rgba(26,26,26,0.4); }
+    .free-text::placeholder { color: var(--ink-mid); }
+
+    .actions {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-top: 1.8rem; gap: 1rem;
+    }
+
+    .btn-back {
+      font-family: inherit; background: none; border: none;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--ink-mid);
+      cursor: pointer; padding: 0; transition: color 0.18s;
+    }
+    .btn-back:hover { color: var(--ink); }
+
+    .btn-next {
+      font-family: inherit;
+      background: var(--ink); color: var(--cream);
+      border: none; border-radius: 999px;
+      padding: 0.7rem 1.8rem;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; cursor: pointer;
+      transition: opacity 0.18s; margin-left: auto;
+    }
+    .btn-next:hover { opacity: 0.75; }
+    .btn-next:disabled { opacity: 0.3; cursor: default; }
+
+    /* Success */
+    .success {
+      display: none; flex-direction: column;
+      align-items: center; text-align: center; gap: 1.2rem;
+      padding: 1rem 0;
+    }
+    .success.show { display: flex; }
+    .success-icon {
+      width: 60px; height: 60px; border-radius: 50%;
+      background: rgba(26,26,26,0.06);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+    }
+    .success h2 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+    .success p { font-size: 0.9rem; color: var(--ink-mid); line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <div class="top-nav-brand">
+      <div><svg width="20" height="20" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="10" height="10" fill="#f25022"/><rect x="11" y="0" width="10" height="10" fill="#7fba00"/><rect x="0" y="11" width="10" height="10" fill="#00a4ef"/><rect x="11" y="11" width="10" height="10" fill="#ffb900"/></svg></div>
+      <span class="top-nav-wordmark">Microsoft FDE / design</span>
+    </div>
+    <a href="/" class="back-to-deck">Back to deck <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></a>
+  </nav>
+
+  <div class="card">
+    <div class="progress">
+      <div class="progress-dot" id="dot0"></div>
+      <div class="progress-dot" id="dot1"></div>
+      <div class="progress-dot" id="dot2"></div>
+    </div>
+
+    <div id="questions"></div>
+
+    <div class="success" id="success">
+      <div class="success-icon">✓</div>
+      <h2>Thanks for sharing.</h2>
+      <p>Your answers are live on the main screen.<br/>Look up and watch them appear.</p>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        text: 'What are you eating? 🍴',
+        choices: [
+          '🍕 Pizza',
+          '🥗 Salad',
+          '🍱 Rice & curry',
+          '🌮 Tacos',
+          '🍜 Noodles',
+          '🍔 Burger',
+          '🍣 Sushi',
+          '🫓 Roti / flatbread',
+          '🥪 Sandwich',
+          '☕ Just coffee, honestly',
+        ],
+      },
+      {
+        text: "What is your single biggest challenge as we shift to designing with AI?",
+        choices: [
+          'Quality of AI output',
+          'Knowing when to use AI vs. do it myself',
+          'Integrating AI into existing workflows',
+          'Keeping design craft & consistency',
+          'Speed expectations from stakeholders',
+          'Collaborating across design, PM & engineering',
+        ],
+      },
+    ];
+
+    let current = 0;
+    const answers = {};
+
+    function renderQuestion(i) {
+      const q = questions[i];
+      const saved = answers[i] || {};
+
+      document.querySelectorAll('.progress-dot').forEach((d, idx) => {
+        d.classList.remove('done', 'active');
+        if (idx < i) d.classList.add('done');
+        else if (idx === i) d.classList.add('active');
+      });
+
+      document.getElementById('questions').innerHTML = `
+        <p class="q-label">Question ${i + 1} of ${questions.length}</p>
+        <h2 class="q-text">${q.text}</h2>
+        <p class="q-hint">Select all that apply</p>
+        <div class="choices">
+          ${q.choices.map((c, ci) => `
+            <label class="choice ${(saved.choices || []).includes(c) ? 'selected' : ''}" data-value="${c}">
+              <span class="choice-dot"></span>
+              ${c}
+            </label>
+          `).join('')}
+        </div>
+        <textarea class="free-text" placeholder="Or type your own answer…">${saved.freeText || ''}</textarea>
+        <div class="actions">
+          ${i > 0 ? `<button class="btn-back" id="btn-back">← Back</button>` : '<span></span>'}
+          <button class="btn-next" id="btn-next">${i < questions.length - 1 ? 'Next →' : 'Submit'}</button>
+        </div>
+      `;
+
+      document.querySelectorAll('.choice').forEach(el => {
+        el.addEventListener('click', () => {
+          el.classList.toggle('selected');
+        });
+      });
+
+      document.getElementById('btn-next').addEventListener('click', async () => {
+        const selected = Array.from(document.querySelectorAll('.choice.selected')).map(c => c.dataset.value);
+        const freeText = document.querySelector('.free-text').value.trim();
+        if (!selected.length && !freeText) return;
+        const all = [...selected];
+        // For Q1 (food), resolve free text to emoji + label via AI
+        if (i === 0 && freeText) {
+          const btn = document.getElementById('btn-next');
+          btn.textContent = 'Finding emoji…';
+          btn.disabled = true;
+          try {
+            const resp = await fetch(`${BACKEND_URL}/api/emoji`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ food: freeText }),
+            });
+            const data = await resp.json();
+            if (data.result) all.push(data.result);
+            else all.push(freeText);
+          } catch { all.push(freeText); }
+          btn.textContent = i < questions.length - 1 ? 'Next →' : 'Submit';
+          btn.disabled = false;
+        } else if (freeText) {
+          all.push(freeText);
+        }
+        answers[i] = { choices: selected, freeText, answer: all.join(' | ') };
+        if (i < questions.length - 1) {
+          current++;
+          renderQuestion(current);
+        } else {
+          submitAnswers();
+        }
+      });
+
+      if (i > 0) {
+        document.getElementById('btn-back').addEventListener('click', () => {
+          current--;
+          renderQuestion(current);
+        });
+      }
+    }
+
+    // Set to your Azure Container App URL once deployed (must match index.html).
+    const BACKEND_URL = ''; // e.g. 'https://fde-server.thankfulpond-xxx.eastus2.azurecontainerapps.io'
+
+    async function submitAnswers() {
+      const payload = {
+        q1: answers[0]?.answer || '',
+        q2: answers[1]?.answer || '',
+        q3: answers[2]?.answer || '',
+      };
+      try {
+        await fetch(`${BACKEND_URL}/api/submit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+      } catch (e) {}
+      document.getElementById('questions').style.display = 'none';
+      document.getElementById('success').classList.add('show');
+      document.querySelector('.progress').style.opacity = '0';
+    }
+
+    renderQuestion(0);
+  </script>
+</body>
+</html>

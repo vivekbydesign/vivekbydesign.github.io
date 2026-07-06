@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Learnings · Microsoft FDE / design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f3ede4;
+      --ink: #1a1a1a;
+      --ink-mid: rgba(26,26,26,0.55);
+      --ink-light: rgba(26,26,26,0.3);
+      --border: rgba(26,26,26,0.13);
+      --gl: clamp(5rem, 10vw, 9rem);
+      --gr: clamp(2.5rem, 6vw, 6rem);
+      --vpad: clamp(3rem, 6vh, 5rem);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Bricolage Grotesque', sans-serif; background: var(--cream); color: var(--ink); }
+
+    /* ── NAV ── */
+    .top-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.4rem var(--gr); padding-left: var(--gl);
+      display: flex; align-items: center; justify-content: space-between;
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      background: rgba(243,237,228,0.75); border-bottom: 1px solid var(--border);
+    }
+    .top-nav-brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: inherit; }
+    .ms-logo { display: flex; align-items: center; }
+    .top-nav-wordmark { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-mid); }
+    .top-nav-links { display: flex; gap: 0.25rem; list-style: none; align-items: center; }
+    .top-nav-links li a, .top-nav-links li .nav-current {
+      display: flex; align-items: center; gap: 0.38rem;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em;
+      text-decoration: none; color: var(--ink-mid);
+      padding: 0.4rem 0.75rem; border-radius: 6px; transition: color 0.2s, background 0.2s;
+    }
+    .top-nav-links li a svg, .top-nav-links li .nav-current svg { flex-shrink: 0; opacity: 0.7; }
+    .top-nav-links li a:hover { color: var(--ink); background: rgba(26,26,26,0.06); }
+    .top-nav-links li a:hover svg { opacity: 1; }
+    .top-nav-links .nav-current { color: var(--ink); font-weight: 600; background: rgba(26,26,26,0.08); }
+    .top-nav-links .nav-current svg { opacity: 1; }
+    .nav-more { position: relative; }
+    .nav-more-btn {
+      display: flex; align-items: center;
+      color: var(--ink-mid); padding: 0.4rem 0.6rem; border-radius: 6px;
+      background: none; border: none; cursor: pointer;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-more-btn:hover { color: var(--ink); background: rgba(26,26,26,0.06); }
+    .nav-more-menu {
+      position: absolute; right: 0; top: calc(100% + 6px);
+      background: rgba(243,237,228,0.98); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      border-radius: 12px; border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(26,26,26,0.12);
+      min-width: 160px; display: flex; flex-direction: column; overflow: hidden;
+      opacity: 0; pointer-events: none; transform: translateY(-4px);
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .nav-more-menu.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .nav-more-menu a {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.65rem 1rem;
+      font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em;
+      text-decoration: none; color: var(--ink-mid);
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-more-menu a:hover { color: var(--ink); background: rgba(26,26,26,0.06); }
+    .nav-more-menu a svg { opacity: 0.7; flex-shrink: 0; }
+    .nav-more-menu a:hover svg, .nav-more-menu .nav-current-item svg { opacity: 1; }
+    .nav-more-menu .nav-current-item { color: var(--ink); font-weight: 600; }
+
+    /* ── HERO ── */
+    .faq-hero {
+      grid-column: 2;
+      grid-row: 1;
+      padding: calc(var(--vpad) + 4rem) 0 var(--vpad);
+    }
+    .badge {
+      display: inline-flex; align-items: center;
+      border: 1.5px solid var(--border); border-radius: 999px;
+      padding: 0.3rem 0.9rem; font-size: 0.66rem; font-weight: 600;
+      letter-spacing: 0.13em; text-transform: uppercase;
+    }
+    .faq-hero h1 {
+      font-size: clamp(2rem, 3.5vw, 4rem);
+      font-weight: 800; letter-spacing: -0.03em; line-height: 1.0;
+      margin-top: 1.2rem; margin-bottom: 0.9rem;
+    }
+    .faq-hero .lead {
+      font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+      line-height: 1.7; color: var(--ink-mid); max-width: 52ch;
+    }
+
+    hr.rule { border: none; border-top: 1px solid var(--border); margin: 0 var(--gr); margin-left: var(--gl); }
+
+    /* ── SIDENAV ── */
+    .faq-sidenav {
+      grid-column: 1;
+      grid-row: 2;
+      position: sticky; top: 88px;
+      display: flex; flex-direction: column; gap: 0.1rem;
+      padding-right: 2rem;
+      justify-self: end;
+    }
+    .faq-sidenav-label {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--ink-light);
+      padding: 0 0.6rem 0.8rem;
+    }
+    .faq-sidenav a {
+      font-size: 0.78rem; font-weight: 400;
+      color: var(--ink-light); text-decoration: none;
+      padding: 0.38rem 0.6rem; border-radius: 6px;
+      transition: color 0.15s, background 0.15s; line-height: 1.35;
+    }
+    .faq-sidenav a:hover { color: var(--ink); background: rgba(26,26,26,0.05); }
+    .faq-sidenav a.active { color: var(--ink); font-weight: 600; background: rgba(26,26,26,0.08); }
+
+    /* ── MAIN LAYOUT ── */
+    .faq-layout {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 0;
+      align-items: start;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--gr) 0 var(--gl);
+    }
+
+    /* ── FAQ ACCORDION ── */
+    .faq-list { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; gap: 3.5rem; padding-bottom: var(--vpad); }
+
+    .faq-section { display: flex; flex-direction: column; }
+
+    .faq-section-label {
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--ink-mid); padding-bottom: 1rem;
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 0;
+    }
+
+    details { border-bottom: 1px solid var(--border); }
+
+    summary {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 2rem;
+      padding: 1.4rem 0;
+      font-size: 1.08rem; font-weight: 600; line-height: 1.35;
+      cursor: pointer; list-style: none; transition: color 0.18s;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover { color: var(--ink-mid); }
+
+    .summary-icon {
+      flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 0.15rem; transition: background 0.18s, border-color 0.18s;
+    }
+    .summary-icon svg { transition: transform 0.22s; }
+    details[open] .summary-icon { background: var(--ink); border-color: var(--ink); }
+    details[open] .summary-icon svg { transform: rotate(45deg); stroke: var(--cream); }
+
+    .answer {
+      padding: 0 0 1.4rem 0;
+      font-size: 1rem; line-height: 1.78; color: var(--ink-mid); max-width: 62ch;
+    }
+    .answer p + p { margin-top: 0.85rem; }
+
+    /* ── FLOATING CHAT ── */
+    .chat-trigger {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 200;
+      background: var(--ink); color: white;
+      padding: 0.75rem 1.15rem; border-radius: 999px; border: none;
+      cursor: pointer; font-family: inherit; font-size: 0.82rem; font-weight: 500;
+      display: flex; align-items: center; gap: 0.55rem;
+      box-shadow: 0 4px 20px rgba(26,26,26,0.28);
+      transition: opacity 0.2s;
+    }
+    .chat-trigger:hover { opacity: 0.85; }
+    .chat-trigger.hidden { opacity: 0; pointer-events: none; }
+    .chat-overlay {
+      position: fixed; bottom: 5.5rem; right: 2rem; z-index: 200;
+      width: 380px; max-height: 560px;
+      background: white; border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 32px rgba(26,26,26,0.16);
+      display: flex; flex-direction: column; overflow: hidden;
+      opacity: 0; pointer-events: none;
+      transform: translateY(8px) scale(0.97); transform-origin: bottom right;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .chat-overlay.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+
+    .chat-header {
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .chat-header-left { display: flex; align-items: center; gap: 0.7rem; }
+    .chat-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--ink); display: flex; align-items: center; justify-content: center;
+    }
+    .chat-avatar svg { color: white; }
+    .chat-header-text { display: flex; flex-direction: column; gap: 0.1rem; }
+    .chat-header-name { font-size: 0.82rem; font-weight: 700; }
+    .chat-header-sub { font-size: 0.68rem; color: var(--ink-mid); }
+    .chat-close {
+      background: none; border: none; cursor: pointer; color: var(--ink-mid);
+      padding: 0.2rem; border-radius: 4px; display: flex; align-items: center;
+      transition: color 0.15s;
+    }
+    .chat-close:hover { color: var(--ink); }
+
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 1rem 1.2rem;
+      display: flex; flex-direction: column; gap: 0.85rem;
+    }
+
+    .msg { display: flex; flex-direction: column; gap: 0.3rem; max-width: 90%; }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.bot { align-self: flex-start; }
+
+    .msg-bubble {
+      padding: 0.7rem 1rem; border-radius: 12px;
+      font-size: 0.85rem; line-height: 1.6;
+    }
+    .msg.user .msg-bubble { background: var(--ink); color: white; border-bottom-right-radius: 3px; }
+    .msg.bot .msg-bubble { background: rgba(26,26,26,0.06); color: var(--ink); border-bottom-left-radius: 3px; }
+
+    .msg-time { font-size: 0.65rem; color: var(--ink-light); padding: 0 0.3rem; }
+
+    .typing-dots { display: flex; gap: 4px; align-items: center; padding: 0.2rem 0; }
+    .typing-dots span {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--ink-light);
+      animation: bounce 1.2s infinite;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+
+    .chat-suggestions { padding: 0 1.2rem 0.8rem; display: flex; flex-wrap: wrap; gap: 0.4rem; flex-shrink: 0; }
+    .suggestion {
+      font-size: 0.72rem; font-weight: 500; color: var(--ink-mid);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 0.3rem 0.75rem; cursor: pointer; background: none;
+      font-family: inherit; transition: background 0.18s, color 0.18s;
+    }
+    .suggestion:hover { background: rgba(26,26,26,0.06); color: var(--ink); }
+
+    .chat-input-row {
+      padding: 1rem 1.2rem; border-top: 1px solid var(--border);
+      display: flex; gap: 0.6rem; align-items: flex-end; flex-shrink: 0;
+    }
+    .chat-input {
+      flex: 1; font-family: inherit; font-size: 0.85rem;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 0.6rem 0.9rem; resize: none; background: transparent;
+      color: var(--ink); outline: none; line-height: 1.4; max-height: 100px;
+      transition: border-color 0.18s;
+    }
+    .chat-input:focus { border-color: rgba(26,26,26,0.35); }
+    .chat-input::placeholder { color: var(--ink-light); }
+    .chat-send {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--ink); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: opacity 0.18s;
+    }
+    .chat-send:hover { opacity: 0.75; }
+    .chat-send:disabled { opacity: 0.3; cursor: default; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 2.5rem var(--gr) 2.5rem var(--gl);
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--border);
+    }
+    .footer-left { font-size: 0.7rem; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-light); }
+    .footer-right { display: flex; align-items: center; gap: 0.8rem; }
+
+    @media (max-width: 700px) {
+      .faq-layout { grid-template-columns: 1fr; }
+      .faq-sidenav { display: none; }
+      .faq-hero, .faq-list { grid-column: 1; }
+      .chat-overlay { width: calc(100vw - 2rem); right: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <a href="/" class="top-nav-brand">
+      <div class="ms-logo"><svg width="20" height="20" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="10" height="10" fill="#1a1a1a"/><rect x="11" y="0" width="10" height="10" fill="#1a1a1a"/><rect x="0" y="11" width="10" height="10" fill="#1a1a1a"/><rect x="11" y="11" width="10" height="10" fill="#1a1a1a"/></svg></div>
+      <span class="top-nav-wordmark">Microsoft FDE / design</span>
+    </a>
+    <ul class="top-nav-links">
+      <li><a href="/"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><polygon points="10,7.5 10,12.5 15,10" fill="currentColor" stroke="none"/></svg>Deck</a></li>
+      <li><span class="nav-current"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>FAQ</span></li>
+      <li><a href="/about.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>About FDE</a></li>
+      <li><a href="/team.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Team</a></li>
+    </ul>
+  </nav>
+
+  <div class="faq-layout">
+
+    <div class="faq-hero">
+      <span class="badge">Frequently Asked Questions</span>
+      <h1>What we've<br>learnt so far.</h1>
+      <p class="lead">We're not experts in vibe coding. We're a small team constantly reinventing our process — pushing ourselves and the tools to explore what's actually possible. This is what we've picked up along the way.</p>
+    </div>
+
+    <!-- ── LEFT: SECTION NAV ── -->
+    <nav class="faq-sidenav" aria-label="FAQ sections">
+      <span class="faq-sidenav-label">Sections</span>
+      <a href="#who-we-are">Who We Are</a>
+      <a href="#tooling">Tooling &amp; Workflow</a>
+      <a href="#figma">Figma &amp; Design System</a>
+      <a href="#engineering">Engineering</a>
+      <a href="#getting-started">Getting Started</a>
+      <a href="#limitations">Limitations</a>
+    </nav>
+
+    <!-- ── MAIN: FAQ ACCORDION ── -->
+    <div class="faq-list">
+
+      <div class="faq-section" id="who-we-are">
+        <p class="faq-section-label">Who We Are &amp; How We Work</p>
+        <details><summary>Who is the FDE Design team?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>A two-person design team — Vivek and Xi — embedded within the Forward Deployed Engineering org. We work directly with customers to discover real problems, rapidly prototype solutions, and move them into production. Our small size and fast pace pushed us to adopt AI-assisted tooling earlier than most.</p></div></details>
+        <details><summary>What does a customer engagement look like?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Three phases: (1) Discovery — working directly with customers to identify the right problem, (2) Prototyping — building a working prototype in 1–2 weeks while still iterating on problem definition, and (3) Production / Pilot — shifting to production-quality code and deploying within a month or two.</p></div></details>
+        <details><summary>Has AI tooling changed how you design?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>The fundamental process — discover, explore, prototype, iterate, ship — is unchanged. What's changed is the tooling. Exploration that used to happen in Figma now often happens directly in code. The handoff between design and engineering is collapsing.</p></div></details>
+        <details><summary>How do you share prototypes and get feedback?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>It depends on the customer. For those with strict security requirements, we deploy directly to their tenant. Others get a shared link alongside a feedback survey. Some customers run focus groups where target users sit down with the prototype. We check in almost daily to iterate.</p></div></details>
+        <details><summary>How proven is this approach?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Early. Each customer engagement has used a slightly different approach, and the tooling ecosystem is evolving in parallel. It's a working model, not a finished playbook.</p></div></details>
+      </div>
+
+      <div class="faq-section" id="tooling">
+        <p class="faq-section-label">Tooling &amp; Workflow</p>
+        <details><summary>Where does new design work typically start?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Either Lovable (for quick, disposable prototyping) or VS Code with AI assistance (for structured, production-oriented work). Most of our current work lives in code on GitHub or in Lovable — we've drifted away from Figma files.</p></div></details>
+        <details><summary>What is Lovable and how do you use it?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>A browser-based AI tool that generates working front-end code from prompts. Coherent output out of the box, good at instruction-following. We use it for rapid prototyping — you can go end to end, get feedback quickly, and share easily. Not a production tool.</p></div></details>
+        <details><summary>What's the role of VS Code, Claude Code, and GitHub Copilot?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>VS Code is our primary environment for production work. Claude Code and GitHub Copilot run inside it as AI coding assistants. Common workflow: give the AI a screenshot or description and have it generate a working implementation. You can start locally without any GitHub setup.</p></div></details>
+        <details><summary>How is Lovable different from Figma Make?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Similar starting point — both generate code from design intent — but different in practice. Lovable produces usable, coherent output. Figma Make produces messier, design-focused code that isn't production-ready. And if you're leapfrogging Figma entirely, Figma Make doesn't make much sense.</p></div></details>
+        <details><summary>How much codebase context does the AI need?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Less than you'd think. If you're building one workflow or subset, you don't need the full codebase. Context windows are large now — scoping to what's relevant gets better results than dumping everything in.</p></div></details>
+        <details><summary>Do you have to vibe-code everything?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>No. It's a means to an end. If Figma, FigJam, or pen and paper are better tools for the task at hand, use them. We still use FigJam for exploration and organizing thoughts. Don't force yourself into coding agents when another tool works better.</p></div></details>
+      </div>
+
+      <div class="faq-section" id="figma">
+        <p class="faq-section-label">Figma &amp; the Design System</p>
+        <details><summary>Are you still using Figma?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Not formally abandoned, but in practice we've drifted away. Most current work lives in code or Lovable. We still use FigJam for brainstorming. The shift happened organically — not as a deliberate decision.</p></div></details>
+        <details><summary>How did you build your design system?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>We leapfrogged the traditional approach — built the design system directly in code on Fluent UI with a custom theme layer. It supports switching themes per customer, so when onboarding someone new you just create a new theme. Started with the most common components: metrics, cards, and tables.</p></div></details>
+        <details><summary>How do engineers use the design system?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Engineers adopted the components library into the production repository and actively use it. They flag gaps — "we need this pattern" — and we design and build improvements. It's a living system where all disciplines contribute.</p></div></details>
+      </div>
+
+      <div class="faq-section" id="engineering">
+        <p class="faq-section-label">Working with Engineering</p>
+        <details><summary>How do engineers feel about designers committing code?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Positively. Our engineers inducted us as developers — gave us repo access and showed us the ropes. Some engineers don't want to deal with UI fit-and-finish, so having designers own that directly in code is welcomed. That said, jumping in without buy-in first can erode trust. Align before you touch anything.</p></div></details>
+        <details><summary>What about the fear of breaking things?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Natural apprehension exists — engineers work on large, complex systems. But the fear eases when contributions are scoped, clean, and go through normal PR review. Start with low-risk UI tasks to build trust. Engineers are already using AI coding tools themselves, so the conversation is often easier than expected.</p></div></details>
+        <details><summary>Do you work in production code?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Yes — the same code customers see and use. Engineers help set up backend connections and demo data so we can work on the front end independently. PRs are kept at a balanced size — small enough to review, meaningful enough to matter. AI tools help write PR summaries and address review comments.</p></div></details>
+        <details><summary>Has working in code changed how you see engineering?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Deeply. Working in a codebase gave us a much deeper respect for engineers. Reviewing PRs, debugging failures, setting up configs — that work is time-consuming and often invisible to designers. Experiencing it firsthand builds real empathy and trust.</p></div></details>
+      </div>
+
+      <div class="faq-section" id="getting-started">
+        <p class="faq-section-label">Getting Started</p>
+        <details><summary>What's the fastest way to start?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Pick a small fit-and-finish task — fixing spacing, updating copy, tweaking colors in code. Or download VS Code, use Copilot, and give it a Figma screenshot to replicate. You don't need GitHub, CI/CD, or production access to begin — just work locally and learn incrementally.</p></div></details>
+        <details><summary>What new skills does this require?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>GitHub workflows (branching, PRs), effective prompting of AI tools, and general comfort reading and editing code output. GitHub has a learning curve, but don't let that block you — start locally and pick it up as you go.</p></div></details>
+        <details><summary>Do you consider yourselves experts?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>No. We forced ourselves into these tools because speed demanded it. The advantage isn't deep technical skill — it's willingness to experiment and a work context that rewards trying things fast.</p></div></details>
+      </div>
+
+      <div class="faq-section" id="limitations">
+        <p class="faq-section-label">Open Questions &amp; Limitations</p>
+        <details><summary>Does this work with legacy codebases?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>We haven't tested it. Our experience is with modern stacks. AI tools perform better with well-documented, modern frameworks. Legacy systems (20+ year-old codebases) are an open experiment.</p></div></details>
+        <details><summary>How clean is AI-generated code?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>From scratch, reasonably clean — good enough to modify and build on. It gets harder when working with existing codebases or matching established patterns. Starting clean is easier than retrofitting.</p></div></details>
+        <details><summary>How do you handle customers who think the prototype is finished?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>A recurring challenge. Polished prototypes make the idea feel further along than it is. You have to constantly communicate what's behind the scenes — the model, the fine-tuning, the production work still ahead. Expectation-setting is an ongoing design problem.</p></div></details>
+        <details><summary>When do you constrain the AI vs. let it explore freely?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>Depends on the phase. In early exploration, we sometimes intentionally don't constrain the model — letting it surface unexpected directions. The wild outputs enable conversations about what's possible. Once direction is set, then you constrain with the design system and theming.</p></div></details>
+        <details><summary>What's the plan for scaling this?<span class="summary-icon"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="1" x2="5" y2="9"/><line x1="1" y1="5" x2="9" y2="5"/></svg></span></summary><div class="answer"><p>We're working on broader sessions to share learnings. Targeted training will be needed — especially around GitHub workflows. But teams shouldn't wait for a formal curriculum. Start experimenting now with low-risk tasks.</p></div></details>
+      </div>
+
+    </div>
+
+
+
+  </div><!-- /faq-layout -->
+
+  <!-- ── FLOATING CHAT TRIGGER ── -->
+  <button type="button" class="chat-trigger" id="chat-trigger" aria-label="Open chat">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Hey, ask me anything
+  </button>
+
+  <!-- ── FLOATING CHAT OVERLAY ── -->
+  <div class="chat-overlay" id="chat-overlay">
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="chat-avatar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="chat-header-text">
+          <span class="chat-header-name">Ask FDE Design</span>
+          <span class="chat-header-sub">Powered by Vivek &amp; Xi · AI may be wrong</span>
+        </div>
+      </div>
+      <button type="button" class="chat-close" id="chat-close" aria-label="Close chat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+      <div class="msg bot">
+        <div class="msg-bubble">Hey! Ask us anything about how we work — our process, tooling, how to get started, or working with engineering.</div>
+      </div>
+    </div>
+
+    <div class="chat-suggestions" id="suggestions">
+      <button type="button" class="suggestion" onclick="ask(this)">How do I get started?</button>
+      <button type="button" class="suggestion" onclick="ask(this)">Do you still use Figma?</button>
+      <button type="button" class="suggestion" onclick="ask(this)">How do you leverage Lovable?</button>
+      <button type="button" class="suggestion" onclick="ask(this)">How do engineers feel?</button>
+    </div>
+
+    <div class="chat-input-row">
+      <textarea class="chat-input" id="chat-input" rows="1" placeholder="Ask anything about FDE Design…"></textarea>
+      <button type="button" class="chat-send" id="chat-send" aria-label="Send message" onclick="sendMessage()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-left">© 2026 Microsoft FDE / design · Vivek Shankar, Xi Yang</span>
+  </footer>
+
+  <script>
+    // ── CHAT OPEN / CLOSE ──
+    const trigger = document.getElementById('chat-trigger');
+    const overlay = document.getElementById('chat-overlay');
+    const closeBtn = document.getElementById('chat-close');
+
+    let manualOverride = null; // 'open' | 'closed' | null
+
+    function isWide() { return window.innerWidth >= 1100; }
+
+    function syncChat() {
+      if (manualOverride === 'closed') {
+        overlay.classList.remove('open');
+        trigger.classList.remove('hidden');
+      } else if (manualOverride === 'open' || isWide()) {
+        overlay.classList.add('open');
+        trigger.classList.add('hidden');
+      } else {
+        overlay.classList.remove('open');
+        trigger.classList.remove('hidden');
+      }
+    }
+
+    trigger.addEventListener('click', () => {
+      manualOverride = 'open';
+      syncChat();
+      document.getElementById('chat-input').focus();
+    });
+    closeBtn.addEventListener('click', () => {
+      manualOverride = isWide() ? 'closed' : null;
+      syncChat();
+    });
+
+    window.addEventListener('resize', () => {
+      // reset manual override when crossing the breakpoint
+      if (isWide() && manualOverride === null) syncChat();
+      if (!isWide() && manualOverride === 'open') { manualOverride = null; syncChat(); }
+    });
+
+    syncChat();
+
+    // ── CHAT MESSAGES ──
+    const input = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('chat-send');
+    const messagesEl = document.getElementById('chat-messages');
+    const suggestionsEl = document.getElementById('suggestions');
+    const chatHistory = []; // [{role:'user'|'assistant', content:'...'}]
+
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 100) + 'px';
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+
+    function ask(btn) {
+      input.value = btn.textContent;
+      suggestionsEl.style.display = 'none';
+      sendMessage();
+    }
+
+    function now() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderMd(text) {
+      return text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`(.+?)`/g, '<code style="font-size:0.82em;background:rgba(0,0,0,0.07);padding:0.1em 0.3em;border-radius:3px">$1</code>');
+    }
+
+    function appendMsg(role, text) {
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.innerHTML = `<div class="msg-bubble">${renderMd(text)}</div><span class="msg-time">${now()}</span>`;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
+    }
+
+    function showSuggestions(chips) {
+      if (!chips || !chips.length) return;
+      const row = document.createElement('div');
+      row.className = 'chat-suggestions';
+      row.style.cssText = 'padding: 0.4rem 1.2rem 0.6rem; border: none;';
+      chips.forEach(label => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'suggestion';
+        btn.textContent = label;
+        btn.onclick = () => { input.value = label; row.remove(); sendMessage(); };
+        row.appendChild(btn);
+      });
+      messagesEl.after(row);
+      setTimeout(() => row.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+    }
+
+    function showTyping() {
+      const div = document.createElement('div');
+      div.className = 'msg bot'; div.id = 'typing';
+      div.innerHTML = `<div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function removeTyping() {
+      const t = document.getElementById('typing');
+      if (t) t.remove();
+    }
+
+    async function sendMessage() {
+      const question = input.value.trim();
+      if (!question) return;
+      suggestionsEl.style.display = 'none';
+      overlay.querySelectorAll('.chat-suggestions:not(#suggestions)').forEach(el => el.remove());
+      input.value = '';
+      input.style.height = 'auto';
+      sendBtn.disabled = true;
+      appendMsg('user', question);
+      chatHistory.push({ role: 'user', content: question });
+      showTyping();
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ history: chatHistory }),
+        });
+        const data = await res.json();
+        removeTyping();
+        const answer = data.answer || 'Hmm, I\'m not sure about that one. Ping Vivek or Xi directly — they\'ll know.';
+        appendMsg('bot', answer);
+        chatHistory.push({ role: 'assistant', content: answer });
+        if (data.suggestions && data.suggestions.length) showSuggestions(data.suggestions);
+      } catch {
+        removeTyping();
+        appendMsg('bot', 'Something went wrong on my end. Try again, or ping Vivek or Xi directly.');
+      }
+      sendBtn.disabled = false;
+      input.focus();
+    }
+
+    // ── NAV MORE DROPDOWN ──
+    const moreBtn = document.querySelector('.nav-more-btn');
+    const moreMenu = document.querySelector('.nav-more-menu');
+    if (moreBtn && moreMenu) {
+      moreBtn.addEventListener('click', e => { e.stopPropagation(); moreMenu.classList.toggle('open'); });
+      document.addEventListener('click', () => moreMenu.classList.remove('open'));
+    }
+
+    // ── SIDENAV SCROLL SPY ──
+    const sections = document.querySelectorAll('.faq-section[id]');
+    const navLinks = document.querySelectorAll('.faq-sidenav a');
+
+    const SECTION_SUGGESTIONS = {
+      'who-we-are':      ['Who is on the FDE Design team?', 'What does a customer engagement look like?', 'How proven is this approach?'],
+      'tooling':         ['Where does new design work start?', 'How do you leverage Lovable?', 'How is Lovable different from Figma Make?'],
+      'figma':           ['Are you still using Figma?', 'How did you build your design system?', 'Did you skip Figma entirely?'],
+      'engineering':     ['How do engineers feel about designers in code?', 'How do you avoid breaking things?', 'What does "scope to your workflow" mean?'],
+      'getting-started': ["What's the fastest way to start?", 'Do I need to know how to code?', 'What new skills are required?'],
+      'limitations':     ['Does this work with legacy codebases?', 'How clean is AI-generated code?', "What's the plan for scaling this?"],
+    };
+    const DEFAULT_SUGGESTIONS = ['How do I get started?', 'Do you still use Figma?', 'How do you leverage Lovable?', 'How do engineers feel?'];
+
+    let activeSectionId = null;
+    let scrollLocked = false;
+    let scrollLockTimer;
+
+    function updateChatSuggestions(sectionId) {
+      if (suggestionsEl.style.display === 'none') return; // chat already in use
+      const chips = SECTION_SUGGESTIONS[sectionId] || DEFAULT_SUGGESTIONS;
+      suggestionsEl.innerHTML = '';
+      chips.forEach(label => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'suggestion';
+        btn.textContent = label;
+        btn.onclick = () => ask(btn);
+        suggestionsEl.appendChild(btn);
+      });
+    }
+
+    navLinks.forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        navLinks.forEach(l => l.classList.remove('active'));
+        a.classList.add('active');
+        // lock scroll spy so it doesn't override while smooth-scrolling
+        scrollLocked = true;
+        clearTimeout(scrollLockTimer);
+        scrollLockTimer = setTimeout(() => { scrollLocked = false; }, 1000);
+        const target = document.querySelector(a.getAttribute('href'));
+        if (!target) return;
+        const top = target.getBoundingClientRect().top + window.scrollY - 100;
+        window.scrollTo({ top, behavior: 'smooth' });
+      });
+    });
+
+    function updateActive() {
+      if (scrollLocked) return;
+      let current = null;
+      sections.forEach(s => {
+        if (s.getBoundingClientRect().top <= window.innerHeight * 0.3) current = s;
+      });
+      if (current) {
+        navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+        if (current.id !== activeSectionId) {
+          activeSectionId = current.id;
+          updateChatSuggestions(activeSectionId);
+        }
+      }
+    }
+    window.addEventListener('scroll', updateActive, { passive: true });
+    updateActive();
+  </script>
+
+</body>
+</html>

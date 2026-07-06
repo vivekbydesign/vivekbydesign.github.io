@@ -1,0 +1,16 @@
+{
+  "routes": [
+    { "route": "/qna", "rewrite": "/qna.html" },
+    { "route": "/faq", "rewrite": "/faq.html" },
+    { "route": "/chat", "rewrite": "/api/chat" }
+  ],
+  "globalHeaders": {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type"
+  },
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/api/*", "*.{png,jpg,jpeg,svg,css,js,ico,woff,woff2}"]
+  }
+}

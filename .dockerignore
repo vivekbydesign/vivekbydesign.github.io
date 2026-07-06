@@ -1,0 +1,9 @@
+.git
+.github
+node_modules
+api/
+meeting files/
+*.pdf
+*.docx
+*.code-workspace
+.claude/
